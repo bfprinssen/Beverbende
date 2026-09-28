@@ -1,8 +1,8 @@
 # Stock kaarten 
 # 0 tot 8 = 4x in het spel
 # 9 = 9x in het spel
-# ruilkaart = 9x in het spel
-# kijkkaart = 7x in het spel
+# ruilkaart = 9x in het spel == 10
+# kijkkaart = 7x in het spel == 11
 
 kaart = [
  0, 0, 0, 0, 
