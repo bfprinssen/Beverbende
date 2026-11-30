@@ -1,5 +1,4 @@
 import pygame
-from drawFunction import tekenen
 from kleuren import *
 from hoofdmenu import hoofdmenu, hoofdmenu_klik
 from uitleg import uitleg, uitleg_klik
@@ -22,6 +21,7 @@ while running:
                 game_state = hoofdmenu_klik(event.pos)
             elif game_state == "uitleg":
                 game_state = uitleg_klik(event.pos)
+
         # als het spel klaar is
         if event.type == pygame.QUIT:
             running = False

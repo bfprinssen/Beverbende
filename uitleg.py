@@ -16,7 +16,7 @@ def uitleg(screen):
     tekst = font.render("Hier komt de uitleg van Beverbende.", True, White)
     screen.blit(tekst, tekst.get_rect(center=(400, 200)))
 
-    terug_knop.teken(screen)
+    terug_knop.tekenen(screen)
 
 
 def uitleg_klik(pos):

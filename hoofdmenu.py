@@ -32,7 +32,7 @@ def hoofdmenu(screen):
     screen.blit(logo, logo.get_rect(center=(400, 120)))
 
     for knop in knoppen:
-        knop.teken(screen)
+        knop.tekenen(screen)
 
 
 def hoofdmenu_klik(pos):
