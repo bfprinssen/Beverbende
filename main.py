@@ -1,249 +1,155 @@
+import pygame
 import random
-import os
-import time
-# Stock kaarten
-# 0 tot 8 = 4x in het spel
-# 9 = 9x in het spel
-# ruilkaart = 9x in het spel == 10
-# kijkkaart = 7x in het spel == 11
+
+pygame.init()
+
+screen = pygame.display.set_mode((900, 600))
+font = pygame.font.Font(None, 36)
+pygame.display.set_caption("Beverbende")
+
+WHITE = (255, 255, 255)
+GRAY = (200, 200, 200)
+GREEN = (50, 150, 80)
+BLACK = (0, 0, 0)
+
+clock = pygame.time.Clock()
+
+# --- Spelgegevens ---
+deck = []
+speler1 = []   # begint leeg: pas na een klik op "Uitdelen" krijg je kaarten
+speler2 = []
 
 
-def slowPrint(text, delay=0.03):  # Print met delay function
-    for letter in text:
-        print(letter, end="", flush=True)
-        time.sleep(delay)
+def uitleg():
+    blokken = [
+        ("Een nieuwe kaart:", "Een nieuwe kaart pakken is een kaart van de stapel pakken. Daarna heb je 1 keuze. Ga ik deze kaart ruilen voor een van mijn kaarten of niet?"
+         "Als je een nieuwe kaart pakt heb je de keuze of je hem wilt ruilen. Het doel van het spel is om zo min mogelijk strafpunten te hebben aan het eind van het spel."),
+        ("Stoppen:", "Als je denkt dat je de laagste strafpunten hebt dan iedereen moet je stoppen./n"
+         "Vul 1 in in het menu. Alle spelers na jou mogen nog 1 beurt afmaken. Daarna worden alle kaarten opgeteld. \nDe gene met de laagste strafpunten wint."),
+        ("De pot:",
+         "In plaats van een nieuwe kaart pakken kan je ook een kaart van de pot pakken die door een andere speler werd verworpen."),
+        ("Ruilen:", "Je kan je kaart ruilen met een kaart van een andere speler.\nDit kan je bijvoorbeeld doen als je ziet dat een speler een 0 van de pot pakt."),
+        ("Spieken:", "Je kan een van je eigen kaart spieken! Handig als je er een bent vergeten."),
+    ]
+    blok_rects = [
+        pygame.Rect(30, 30, 260, 220),
+        pygame.Rect(320, 30, 260, 220),
+        pygame.Rect(610, 30, 260, 220),
+        pygame.Rect(175, 300, 260, 220),
+        pygame.Rect(465, 300, 260, 220),
+    ]
+    blok_font = pygame.font.Font(None, 26)
+    titel_font = pygame.font.Font(None, 32)
 
-    print()
+    uitleg_actief = True
+    while uitleg_actief:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                raise SystemExit
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                uitleg_actief = False
 
+        screen.fill(GREEN)
+        for (titel, inhoud), rect in zip(blokken, blok_rects):
+            pygame.draw.rect(screen, BLACK, rect)
+            titel_tekst = titel_font.render(titel, True, WHITE)
+            screen.blit(titel_tekst, (rect.x + 12, rect.y + 12))
 
-kaart = [
-    0, 0, 0, 0,
-    1, 1, 1, 1,
-    2, 2, 2, 2,
-    3, 3, 3, 3,
-    4, 4, 4, 4,
-    5, 5, 5, 5,
-    6, 6, 6, 6,
-    7, 7, 7, 7,
-    8, 8, 8, 8,
-    9, 9, 9, 9, 9, 9, 9, 9, 9,
-    10, 10, 10, 10, 10, 10, 10,  # ruilen
-    11, 11, 11, 11, 11  # spieken
-]
+            woorden = inhoud.split()
+            regel = ""
+            y = rect.y + 55
+            for woord in woorden:
+                nieuwe_regel = woord if not regel else regel + " " + woord
+                if blok_font.size(nieuwe_regel)[0] <= rect.width - 24:
+                    regel = nieuwe_regel
+                else:
+                    screen.blit(blok_font.render(regel, True, WHITE),
+                                (rect.x + 12, y))
+                    y += blok_font.get_linesize()
+                    regel = woord
+            if regel:
+                screen.blit(blok_font.render(regel, True, WHITE),
+                            (rect.x + 12, y))
 
-beurtPlayer = True
-gameActive = False
-
-
-def pakken():
-    gepakteKaart = kaart[random.randint(0, (len(kaart)) - 1)]
-    kaart.remove(gepakteKaart)
-    return gepakteKaart
-
-
-def clearScreen():
-    os.system('cls' if os.name == 'nt' else 'clear')
-    print(" ____  ________      ________ _____  ____  ______ _   _ _____  ______\n|  _ \\|  ____\\ \\    / /  ____|  __ \\|  _ \\|  ____| \\ | |  __ \\|  ____|\n| |_) | |__   \\ \\  / /| |__  | |__) | |_) | |__  |  \\| | |  | | |__\n|  _ <|  __|   \\ \\/ / |  __| |  _  /|  _ <|  __| | . ` | |  | |  __|\n| |_) | |____   \\  /  | |____| | \\ \\| |_) | |____| |\\  | |__| | |____\n|____/|______|   \\/   |______|_|  \\_\\____/|______|_| \\_|_____/|______|")
-
-
-def welkom():
-    clearScreen()
-    slowPrint("Welkom bij beverbende! Tactisch geheugenspel voor het hele gezin.")
-    slowPrint("Probeer zo min mogelijk strafpunten te verzamelen, maar omdat je maar twee van je vier kaarten kent, is dat niet zo eenvoudig.")
-    slowPrint("Met de kaarten die je trekt kun je ruilen en acties uitvoeren. Zo weet je steeds meer van je eigen kaarten en die van je tegenstanders.")
-    slowPrint("Maar dat geldt natuurlijk ook voor de andere spelers!")
-
-
-def spelregelUitleg():
-    uitleg = True
-    slowPrint("Elke speler heeft 4 gedekte kaarten varierend van 0 t/m 9. Aan het begin van het spel mag je alleen de buitenste 2 kaarten spieken")
-    slowPrint("Het doel van het spel is zo min mogelijk strafpunten te hebben.")
-    while uitleg is True:
-        slowPrint(
-            "Aan het begin van elke beurt heb je 3 opties; Welke regel snap je nog niet?")
-        print("[1]Een nieuwe kaart \n[2]Stoppen \n[3]De pot \n[4]Ruilen \n[5]Spieken \n[6]Ik snap het, ik wil beginnen.")
-        optie = input("")
-        if optie == "1":
-            slowPrint("Een nieuwe kaart:")
-            slowPrint("Een nieuwe kaart pakken is een kaart van de stapel pakken. Daarna heb je 1 keuze. \nGa ik deze kaart ruilen voor een van mijn kaarten of niet?")
-            slowPrint("Wil je nog meer uitleg? \n[1]Ja \n[2]Nee")
-            nieuweKaartUitleg = input()
-            if nieuweKaartUitleg == "1":
-                slowPrint("Als je een nieuwe kaart pakt heb je de keuze of je hem wilt ruilen. Het doel van het spel is om zo min mogelijk strafpunten te hebben aan het eind van het spel.")
-                slowPrint("Bijvoorbeeld: Ik heb op plek 1 een 7 liggen. Ik trek uit de pot een 5. Omdat 5 lager is dan 7, en ik zo weinig mogelijk strafpunten wil hebben ruil ik de 5 met de 7.")
-            elif nieuweKaartUitleg == "2":
-                uitleg = False
-                continue
-        elif optie == "2":
-            slowPrint("Stoppen:")
-            slowPrint(
-                "Als je denkt dat je de laagste strafpunten hebt dan iedereen moet je stoppen.")
-            slowPrint("Vul 1 in in het menu. Alle spelers na jou mogen nog 1 beurt afmaken. Daarna worden alle kaarten opgeteld. \nDe gene met de laagste strafpunten wint.")
-            slowPrint(
-                "Wil je nog meer uitleg? \n[1]Ja \n[2]Nee \n[3]Ander onderwerp.")
-            nieuweKaartUitleg = input()
-            if nieuweKaartUitleg == "1":
-                slowPrint("Een voorbeeld: Ik spieke aan het begin van het spel dat ik op positie 1 en 4 een 0 heb liggen. Na mijn eerste beurt trok ik een 1 uit de stapel. \n Een kaart is voor mij nog onbekend. Maar omdat het zo vroeg in het spel is is het verstandig om gelijk te stoppen.")
-                slowPrint("De kaarten worden nu geteld. Op de onbekende plek had jij een 6, jouw uiteindelijke score is een 7. Je tegenstander had een 4, 5, 6 en een 9. Zijn score is 24. jij hebt dus gewonnen.")
-            elif nieuweKaartUitleg == "2":
-                uitleg = False
-                continue
-        elif optie == "3":
-            slowPrint("Een kaart van de pot pakken:")
-            slowPrint(
-                "In plaats van een nieuwe kaart pakken kan je ook een kaart van de pot pakken die door een andere speler werd verworpen.")
-        elif optie == "4":
-            slowPrint("Ruilen: \nJe kan je kaart ruilen met een kaart van een andere speler.\nDit kan je bijvoorbeeld doen als je ziet dat een speler een 0 van de pot pakt.")
-        elif optie == "5":
-            slowPrint(
-                "Spieken: \nJe kan een van je eigen kaart spieken! Handig als je er een bent vergeten.")
-        elif optie == "6":
-            uitleg = False
+        tekst = blok_font.render(
+            "Druk op Escape om terug te gaan", True, WHITE)
+        screen.blit(tekst, (30, 565))
+        pygame.display.flip()
+        clock.tick(60)
 
 
-def vervangen(kaartInSpel):
-    a = input(
-        f"Op welke plek wil je {kaartInSpel} zetten? \n[1], [2], [3], [4] of [0]Niet")
-    if a == "0":
-        return kaartInSpel
-    else:
-        a = int(a) - 1
-        oudeKaart = speler1[a]
-        speler1[a] = kaartInSpel
-        return oudeKaart
-
-
-def spieken():
-    a = int(input("Welke kaart wil je spieken? \n [1], [2], [3], [4]"))
-    if a == 1:
-        spiek = f"{speler1[0]} | * | * | * "
-    elif a == 2:
-        spiek = f"* | {speler1[1]} | * | * "
-    elif a == 3:
-        spiek = f"* | * | {speler1[2]} | * "
-    elif a == 4:
-        spiek = f"* | * | * | {speler1[3]} "
-    return spiek
-
-
-def stoppen():
-    for x in range(len(speler1)):
-        while speler1[x] > 9:
-            print(
-                f"Geen actiekaart op positie {x} toegestaan. Pak een nieuwe...")
-            speler1[x] = pakken()
-    for x in range(len(speler2)):
-        while speler2[x] > 9:
-            print(
-                f"Geen actiekaart op positie {x} toegestaan. Pak een nieuwe...")
-            speler2[x] = pakken()
-
-    somSpeler = speler1[0] + speler1[1] + speler1[2] + speler1[3]
-    somComputer = speler2[0] + speler2[1] + speler2[2] + speler2[3]
-    slowPrint(f"Jouw kaarten: {speler1}, kaarten van de computer: {speler2}")
-    slowPrint(
-        f"Jouw score is: {somSpeler}, de score van de computer is: {somComputer}")
-    if somSpeler == somComputer:
-        slowPrint("Jullie hebben gelijk gespeeld")
-    elif somSpeler > somComputer:
-        slowPrint("De computer heeft gewonnen...")
-    else:
-        slowPrint("Gefeliciteerd! jij hebt gewonnen!")
-    return False
-
-
-def ruilen():
-    speler = int(input("Welke speler wil je ruilen? \n[1]Speler 1?"))
-    kaartSpeler = int(input(
-        f"Welke kaart wil je ruilen van speler {speler}? \n[1], [2], [3] of [4]")) + 1
-    slowPrint(
-        f"Welke eigen kaart wil je ruilen voor kaart {kaartSpeler} van speler {speler}?")
-    eigenKaart = int(input("[1], [2], [3] of [4]")) + 1
-
-    if speler == 1:
-        a = speler2[kaartSpeler]
-        speler2[kaartSpeler] = speler1[eigenKaart]
-        speler1[eigenKaart] = a
+def maak_deck():
+    nieuw = []
+    for waarde in range(0, 9):      # 0 t/m 8: elk 4 keer
+        nieuw += [waarde] * 4
+    nieuw += [9] * 9
+    nieuw += [10] * 7               # ruilen
+    nieuw += [11] * 5               # spieken
+    random.shuffle(nieuw)
+    return nieuw
 
 
 def uitdelen():
-    for x in range(len(speler1)):
-        speler1[x] = pakken()
-    for x in range(len(speler2)):
-        speler2[x] = pakken()
+    # [:] past de bestaande lijst aan, zodat je geen 'global' nodig hebt
+    deck[:] = maak_deck()
+    speler1[:] = [deck.pop() for _ in range(4)]
+    speler2[:] = [deck.pop() for _ in range(4)]
 
 
-# welkom()
-# uitleg = input("Ken je de spelregels al, of wil je uitleg? \n[1]Ik ken de regels al \n[2]Ik wil graag uitleg")
-# if uitleg == "2":
-#     spelregelUitleg()
+def kaartMaken(pos, waarde, user):
+    x = 200 + pos * 120             # pos is 0, 1, 2, 3
+    y = 400 if user else 50
+
+    pygame.draw.rect(screen, WHITE, (x, y, 100, 150))
+    text = font.render(str(waarde), True, BLACK)
+    text_rect = text.get_rect(center=(x + 100 / 2, y + 150 / 2))
+    screen.blit(text, text_rect)
 
 
-gameActive = True
-stapel = pakken()
-ronde = 1
-speler1 = [0, 0, 0, 0]
-speler2 = [0, 0, 0, 0]
-# uitdelen()
-speler2_see = [speler2[0], 6, 6, speler2[3]]
-# clearScreen()
-# slowPrint(f"Onthoud deze kaarten goed! {speler1[0]} | * | * | {speler1[3]}")
-# time.sleep(5)
+class Knop:
+    def __init__(self, naam, function, x, y, breedte=150, hoogte=60):
+        self.naam = naam
+        self.function = function
+        self.rect = pygame.Rect(x, y, breedte, hoogte)
 
-# while gameActive is True:
-#     if beurtPlayer is True: #Beurt van de speler
-#         beurtPlayer = False
-#         clearScreen()
-#         slowPrint(f"Ronde: {ronde} \nHuididge speler: Jij \nJouw kaarten: * | * | * | * ")
-#         ronde = ronde + 1
-#         slowPrint(f"De bovenste kaart op de pot is {stapel}")
-#         mode = input("Wat wil je doen? \n[1]Stoppen \n[2]Nieuwe kaart trekken \n[3]Pak de kaart van de stapel")
-#         if mode == "2":
-#             a = pakken()
-#             if a == 10:
-#                 slowPrint(f"Jouw kaart is ruilen")
-#                 if (input("Wil je ruilen? \n [1]Ja \n [2]Nee")) == "1":
-#                     ruilen()
-#                 else:
-#                     continue
-#             elif a == 11:
-#                 slowPrint(f"Jouw kaart is spieken")
-#                 slowPrint(spieken())
-#                 time.sleep(2)
-#                 continue
-#             else:
-#                 slowPrint(f"Jouw kaart is {a}")
-#                 stapel = vervangen(int(a))
-#                 continue
-#         elif mode == "1":
-#             gameActive = stoppen()
-#             break
-#         elif mode == "3":
-#             stapel = vervangen(stapel)
-#     elif beurtPlayer is False: #beurt van de computer
-#         beurtPlayer = True
-#         score = speler2[0] + speler2[1] + speler2[2] + speler2[3]
-#         b_bot = pakken()
-#         if b_bot == 10:
-#             stapel = b_bot
-#         elif b_bot == 11:
-#             randomKaart = random.randint(0, 3)
-#             speler2_see[randomKaart] = speler2[randomKaart]
-#         elif b_bot < 6:
-#             veranderKaart = max(speler2_see)
-#             kaartIndex = speler2_see.index(veranderKaart)
-#             stapel = speler2[kaartIndex]
-#             speler2[kaartIndex] = b_bot
-#             speler2_see[kaartIndex] = b_bot
-#         elif stapel < 6:
-#             veranderKaart = max(speler2_see)
-#             kaartIndex = speler2_see.index(veranderKaart)
-#             speler2[kaartIndex], stapel = stapel, speler2[kaartIndex]
-#             speler2_see[kaartIndex] = stapel
-#         else:
-#             stapel = b_bot
-#         if score < 10:
-#             stoppen()
-#             break
-#         slowPrint("De computer heeft een kaart gepakt")
-#         time.sleep(2)
+    def tekenen(self):
+        kleur = GRAY if self.rect.collidepoint(
+            pygame.mouse.get_pos()) else WHITE
+        pygame.draw.rect(screen, kleur, self.rect)
+        text = font.render(self.naam, True, BLACK)
+        screen.blit(text, text.get_rect(center=self.rect.center))
+
+    def verwerk_event(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.rect.collidepoint(event.pos):
+                self.function()
+
+
+# Let op: uitdelen ZONDER haakjes
+uitdeel_knop = Knop("Uitdelen", uitdelen, 375, 270)
+uitleg_knop = Knop("Uitleg", uitleg, 375, 350)
+
+running = True
+while running:
+
+    # 1. EVENTS
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        uitdeel_knop.verwerk_event(event)
+        uitleg_knop.verwerk_event(event)
+
+    # 2. TEKENEN
+    screen.fill(GREEN)
+
+    for pos, waarde in enumerate(speler1):
+        kaartMaken(pos, waarde, True)
+    for pos, waarde in enumerate(speler2):
+        kaartMaken(pos, waarde, False)
+    uitdeel_knop.tekenen()
+    uitleg_knop.tekenen()
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
