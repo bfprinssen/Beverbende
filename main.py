@@ -1,7 +1,8 @@
 import pygame
 from drawFunction import tekenen
 from kleuren import *
-from hoofdmenu import *
+from hoofdmenu import hoofdmenu, hoofdmenu_klik
+from uitleg import uitleg, uitleg_klik
 
 # 1. Initialize all imported Pygame modules
 num_pass, num_fail = pygame.init()
@@ -19,6 +20,8 @@ while running:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if game_state == "hoofdmenu":
                 game_state = hoofdmenu_klik(event.pos)
+            elif game_state == "uitleg":
+                game_state = uitleg_klik(event.pos)
         # als het spel klaar is
         if event.type == pygame.QUIT:
             running = False
@@ -27,7 +30,7 @@ while running:
     if game_state == "hoofdmenu":
         hoofdmenu(screen)
     elif game_state == "uitleg":
-        print("Ik ben homo")
+        uitleg(screen)
     pygame.display.flip()      # Update the display
     clock.tick(60)             # Cap at 60 FPS
 

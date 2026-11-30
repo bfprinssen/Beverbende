@@ -11,28 +11,33 @@
 # Keuze 2: tegen andere speler (to be continued)
 
 # Als keuze 1 is: zet Start Game op true en roep start game funtie uit.
-from drawFunction import tekenen
 import pygame
+from drawFunction import Knop
 
-# De plek van de knop, één keer opgeschreven.
-START_KNOP = pygame.Rect(300, 260, 200, 50)
-UITLEG_KNOP = pygame.Rect(300, 330, 200, 50)
+# Elke knop geeft bij een klik het scherm terug waar je heen moet.
+knoppen = [
+    Knop("Start Game", lambda: "start", 300, 260),
+    Knop("Uitleg", lambda: "uitleg", 300, 330),
+]
+
+# Het logo wordt één keer geladen, de eerste keer dat het menu getekend wordt.
+# (convert_alpha werkt pas als het venster al bestaat.)
+logo = None
 
 
 def hoofdmenu(screen):
-    logo = pygame.image.load("images/beverbende_logo.png").convert_alpha()
+    global logo
+    if logo is None:
+        logo = pygame.image.load("images/beverbende_logo.png").convert_alpha()
     screen.blit(logo, logo.get_rect(center=(400, 120)))
-    # Tekenen: haal x en y uit START_KNOP in plaats van 300, 260 te typen
-    tekenen(screen, "Start Game", False, "button",
-            None, START_KNOP.x, START_KNOP.y)
-    tekenen(screen, "Uitleg", False, "button",
-            None, UITLEG_KNOP.x, UITLEG_KNOP.y)
+
+    for knop in knoppen:
+        knop.teken(screen)
 
 
 def hoofdmenu_klik(pos):
-    # Klikken: kijk of de muis binnen dezelfde START_KNOP zat
-    if START_KNOP.collidepoint(pos):
-        return "start"
-    elif UITLEG_KNOP.collidepoint(pos):
-        return "uitleg"
+    # Kijk welke knop geklikt is en geef het nieuwe scherm terug
+    for knop in knoppen:
+        if knop.is_geklikt(pos):
+            return knop.druk_in()
     return "hoofdmenu"
