@@ -16,14 +16,24 @@ potActief = False
 ruilenState = False
 beurtRuilenComputer = True
 gekozenCPUkaart = None
+gespiekteKaart = None
+spiekenState = False
+startState = True
+klaarKnop = Knop("klaar", None, 770, 675)
 
 
 def spelen(screen):
     global ruilenState
     for kaart in kaarten_speler:
-        kaart.tekenen(screen)
+        kaart.tekenen(screen, True)
     for kaart in kaarten_cpu:
-        kaart.tekenen(screen)
+        kaart.tekenen(screen, True)
+    if startState:
+        kaarten_speler[0].tekenen(screen)   # links
+        kaarten_speler[3].tekenen(screen)   # rechts
+        startHint = Label(500, 600, "Onthoud je linker en rechter kaart.")
+        startHint.tekenen(screen)
+        klaarKnop.tekenen(screen)
     trekstapel.tekenen(screen)
     aflegstapel.tekenen(screen)
     labelTrekstapel.tekenen(screen)
@@ -33,35 +43,51 @@ def spelen(screen):
             500, 600, "Klik op een kaart van de tegenstander om te ruilen of klik skip.")
         ruilHint.tekenen(screen)
         skipKnop.tekenen(screen)
+    if spiekenState:
+        if gespiekteKaart is None:
+            spiekHint = Label(
+                500, 600, "Klik op een van je kaarten om te spieken.")
+            spiekHint.tekenen(screen)
+        else:
+            gespiekteKaart.tekenen(screen)
+            klaarKnop.tekenen(screen)
 
 
 def spelen_klik(pos):
-    global beurtSpeler, ruilenState, beurtRuilenComputer
+    global beurtSpeler, ruilenState, beurtRuilenComputer, startState
+    if startState:
+        if klaarKnop.is_geklikt(pos):
+            startState = False
+        return
     for kaart in kaarten_speler:
         if kaart.is_geklikt(pos):
             kaartActie(kaart)
     if trekstapel.is_geklikt(pos):
         trekstapelAction()
+        return
     if aflegstapel.is_geklikt(pos):
         aflegstapelAction()
-    if skipKnop.is_geklikt(pos):
+    if ruilenState and skipKnop.is_geklikt(pos):
         trekstapel.label = ""
         beurtSpeler = False
         ruilenState = False
     if ruilenState:
         ruilen(pos)
+    if spiekenState:
+        spieken(pos)
 
 
 def trekstapelAction():
     global potActief
     if beurtSpeler and not potActief:
-        trekstapel.label = "ruilen"  # TEST####
+        trekstapel.label = "Ruilen"  # TEST####
     if trekstapel.label.lower() == "ruilen":
         global ruilenState
         ruilenState = True
     elif trekstapel.label.lower() == "spieken":
-        spieken()
-        potActief = True
+        global spiekenState
+        spiekenState = True
+    potActief = True
 
 
 def aflegstapelAction():
@@ -93,13 +119,31 @@ def ruilen(pos):
         for kaart in kaarten_cpu:
             if kaart.is_geklikt(pos):
                 print(f"Kaart: {kaart.label} geselecteerd.")
-                gekozenCPUkaart = kaart        # was: kaartCPU = kaart.label
+                gekozenCPUkaart = kaart
                 beurtRuilenComputer = False
     else:
         for kaart in kaarten_speler:
             if kaart.is_geklikt(pos):
                 print(f"{kaart.label} van speler geselcteerd.")
                 kaart.label, gekozenCPUkaart.label = gekozenCPUkaart.label, kaart.label
+                aflegstapel.label = trekstapel.label
                 trekstapel.label = ""
                 beurtSpeler = False
                 ruilenState = False
+
+
+def spieken(pos):
+    global beurtSpeler, spiekenState, potActief, gespiekteKaart
+    if gespiekteKaart is None:
+        # klik 1: kaart kiezen
+        for kaart in kaarten_speler:
+            if kaart.is_geklikt(pos):
+                gespiekteKaart = kaart
+    elif klaarKnop.is_geklikt(pos):
+        # klik 2: klaar met kijken
+        aflegstapel.label = trekstapel.label
+        trekstapel.label = ""
+        gespiekteKaart = None
+        spiekenState = False
+        potActief = False
+        beurtSpeler = False
