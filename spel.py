@@ -25,9 +25,9 @@ klaarKnop = Knop("klaar", None, 770, 675)
 def spelen(screen):
     global ruilenState
     for kaart in kaarten_speler:
-        kaart.tekenen(screen, True)
+        kaart.tekenen(screen)
     for kaart in kaarten_cpu:
-        kaart.tekenen(screen, True)
+        kaart.tekenen(screen)
     if startState:
         kaarten_speler[0].tekenen(screen)   # links
         kaarten_speler[3].tekenen(screen)   # rechts
@@ -38,19 +38,11 @@ def spelen(screen):
     aflegstapel.tekenen(screen)
     labelTrekstapel.tekenen(screen)
     labelAflegstapel.tekenen(screen)
-    if ruilenState:
-        ruilHint = Label(
-            500, 600, "Klik op een kaart van de tegenstander om te ruilen of klik skip.")
-        ruilHint.tekenen(screen)
-        skipKnop.tekenen(screen)
-    if spiekenState:
-        if gespiekteKaart is None:
-            spiekHint = Label(
-                500, 600, "Klik op een van je kaarten om te spieken.")
-            spiekHint.tekenen(screen)
-        else:
-            gespiekteKaart.tekenen(screen)
-            klaarKnop.tekenen(screen)
+    if beurtSpeler:
+        beurtSpeler(screen)
+        print("beurt speler")
+    else:
+        print("beurt computer")
 
 
 def spelen_klik(pos):
@@ -80,7 +72,7 @@ def spelen_klik(pos):
 def trekstapelAction():
     global potActief
     if beurtSpeler and not potActief:
-        trekstapel.label = "Ruilen"  # TEST####
+        trekstapel.label = pakken()  # TEST####
     if trekstapel.label.lower() == "ruilen":
         global ruilenState
         ruilenState = True
@@ -107,9 +99,11 @@ def kaartActie(kaart):
 def kaartRuilen(kaart):
     global beurtSpeler, potActief
     if beurtSpeler and potActief:
+        oudeKaart = kaart.label
         kaart.label = trekstapel.label
         trekstapel.label = ""
-        beurtSpeler = True
+        aflegstapel.label = oudeKaart
+        beurtSpeler = False
         potActief = False
 
 
@@ -147,3 +141,19 @@ def spieken(pos):
         spiekenState = False
         potActief = False
         beurtSpeler = False
+
+
+def beurtSpeler(screen):
+    if ruilenState:
+        ruilHint = Label(
+            500, 600, "Klik op een kaart van de tegenstander om te ruilen of klik skip.")
+        ruilHint.tekenen(screen)
+        skipKnop.tekenen(screen)
+    if spiekenState:
+        if gespiekteKaart is None:
+            spiekHint = Label(
+                500, 600, "Klik op een van je kaarten om te spieken.")
+            spiekHint.tekenen(screen)
+        else:
+            gespiekteKaart.tekenen(screen)
+            klaarKnop.tekenen(screen)
