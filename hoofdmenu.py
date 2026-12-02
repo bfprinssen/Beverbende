@@ -16,8 +16,8 @@ from drawFunction import Knop
 
 # Elke knop geeft bij een klik het scherm terug waar je heen moet.
 knoppen = [
-    Knop("Start Game", lambda: "start", 300, 260),
-    Knop("Uitleg", lambda: "uitleg", 300, 330),
+    Knop("Start Game", lambda: "spelen", 400, 360),
+    Knop("Uitleg", lambda: "uitleg", 400, 430),
 ]
 
 # Het logo wordt één keer geladen, de eerste keer dat het menu getekend wordt.
@@ -29,7 +29,7 @@ def hoofdmenu(screen):
     global logo
     if logo is None:
         logo = pygame.image.load("images/beverbende_logo.png").convert_alpha()
-    screen.blit(logo, logo.get_rect(center=(400, 120)))
+    screen.blit(logo, logo.get_rect(center=(500, 160)))
 
     for knop in knoppen:
         knop.tekenen(screen)

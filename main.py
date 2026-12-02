@@ -2,12 +2,14 @@ import pygame
 from kleuren import *
 from hoofdmenu import hoofdmenu, hoofdmenu_klik
 from uitleg import uitleg, uitleg_klik
-
+from kaart import *
+from spel import *
+from drawFunction import SCHERM_BREEDTE, SCHERM_HOOGTE
 # 1. Initialize all imported Pygame modules
 num_pass, num_fail = pygame.init()
 
 # 2. Create a window (width, height)
-screen = pygame.display.set_mode((800, 600))
+screen = pygame.display.set_mode((SCHERM_BREEDTE, SCHERM_HOOGTE))
 pygame.display.set_caption("Beverbende")
 clock = pygame.time.Clock()
 game_state = "hoofdmenu"
@@ -21,8 +23,9 @@ while running:
                 game_state = hoofdmenu_klik(event.pos)
             elif game_state == "uitleg":
                 game_state = uitleg_klik(event.pos)
-
-        # als het spel klaar is
+            elif game_state == "spelen":
+                spelen_klik(event.pos)
+                # als het spel klaar is
         if event.type == pygame.QUIT:
             running = False
     # Tekenen
@@ -31,8 +34,11 @@ while running:
         hoofdmenu(screen)
     elif game_state == "uitleg":
         uitleg(screen)
+    elif game_state == "spelen":
+        spelen(screen)
+        # print("spelen")
     pygame.display.flip()      # Update the display
-    clock.tick(60)             # Cap at 60 FPS
+    clock.tick(10)             # Cap at 60 FPS
 
 # 4. Clean up
 pygame.quit()

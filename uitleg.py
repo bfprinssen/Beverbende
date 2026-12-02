@@ -3,7 +3,7 @@ import pygame
 from drawFunction import Knop
 from kleuren import *
 
-terug_knop = Knop("Terug", lambda: "hoofdmenu", 300, 500)
+terug_knop = Knop("Terug", lambda: "hoofdmenu", 400, 650)
 
 font = None
 
@@ -14,7 +14,7 @@ def uitleg(screen):
         font = pygame.font.Font(None, 36)
 
     tekst = font.render("Hier komt de uitleg van Beverbende.", True, White)
-    screen.blit(tekst, tekst.get_rect(center=(400, 200)))
+    screen.blit(tekst, tekst.get_rect(center=(500, 300)))
 
     terug_knop.tekenen(screen)
 
