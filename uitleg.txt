@@ -1,0 +1,19 @@
+Elke speler heeft 4 gedekte kaarten varierend van 0 t/m 9. Aan het begin van het spel mag je alleen de buitenste 2 kaarten spieken
+Het doel van het spel is zo min mogelijk strafpunten te hebben.
+Aan het begin van elke beurt heb je 3 opties; Welke regel snap je nog niet?
+[1]Een nieuwe kaart[2]Stoppen[3]De pot[4]Ruilen[5]Spieken[6]Ik snap het, ik wil beginnen.
+Een nieuwe kaart:
+Een nieuwe kaart pakken is een kaart van de stapel pakken. Daarna heb je 1 keuze. Ga ik deze kaart ruilen voor een van mijn kaarten of niet?
+
+Als je een nieuwe kaart pakt heb je de keuze of je hem wilt ruilen. Het doel van het spel is om zo min mogelijk strafpunten te hebben aan het eind van het spel.
+Bijvoorbeeld: Ik heb op plek 1 een 7 liggen. Ik trek uit de pot een 5. Omdat 5 lager is dan 7, en ik zo weinig mogelijk strafpunten wil hebben ruil ik de 5 met de 7.
+Stoppen:
+Als je denkt dat je de laagste strafpunten hebt dan iedereen moet je stoppen.")
+Vul 1 in het menu. Alle spelers na jou mogen nog 1 beurt afmaken. Daarna worden alle kaarten opgeteld. De gene met de laagste strafpunten wint.
+
+Een voorbeeld: Ik spieke aan het begin van het spel dat ik op positie 1 en 4 een 0 heb liggen. Na mijn eerste beurt trok ik een 1 uit de stapel. Een kaart is voor mij nog onbekend. Maar omdat het zo vroeg in het spel is het verstandig om gelijk te stoppen.
+De kaarten worden nu geteld. Op de onbekende plek had jij een 6, jouw uiteindelijke score is een 7. Je tegenstander had een 4, 5, 6 en een 9. Zijn score is 24. jij hebt dus gewonnen.
+Een kaart van de pot pakken:
+In plaats van een nieuwe kaart pakken kan je ook een kaart van de pot pakken die door een andere speler werd verworpen.
+Ruilen: Je kan je kaart ruilen met een kaart van een andere speler.Dit kan je bijvoorbeeld doen als je ziet dat een speler een 0 van de pot pakt.
+Spieken: Je kan een van je eigen kaart spieken! Handig als je er een bent vergeten.

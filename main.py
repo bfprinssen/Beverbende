@@ -1,10 +1,28 @@
 import pygame
 from kleuren import *
 from hoofdmenu import hoofdmenu, hoofdmenu_klik
-from uitleg import uitleg, uitleg_klik
+from uitleg import (
+    uitleg,
+    uitleg_klik,
+    nieuwe_kaart,
+    stop,
+    pot,
+    ruil,
+    spieken,
+    terug_knop,
+)
 from kaart import *
 from spel import *
 from drawFunction import SCHERM_BREEDTE, SCHERM_HOOGTE
+
+uitleg_schermen = {
+    "nieuwe_kaart": nieuwe_kaart,
+    "stop": stop,
+    "pot": pot,
+    "ruil": ruil,
+    "spieken": spieken,
+}
+
 # 1. Initialize all imported Pygame modules
 num_pass, num_fail = pygame.init()
 
@@ -23,6 +41,8 @@ while running:
                 game_state = hoofdmenu_klik(event.pos)
             elif game_state == "uitleg":
                 game_state = uitleg_klik(event.pos)
+            elif game_state in uitleg_schermen and terug_knop.is_geklikt(event.pos):
+                game_state = "uitleg"
             elif game_state == "spelen":
                 spelen_klik(event.pos)
                 # als het spel klaar is
@@ -34,6 +54,9 @@ while running:
         hoofdmenu(screen)
     elif game_state == "uitleg":
         uitleg(screen)
+    elif game_state in uitleg_schermen:
+        uitleg_schermen[game_state](screen)
+        terug_knop.tekenen(screen)
     elif game_state == "spelen":
         spelen(screen)
         # print("spelen")
