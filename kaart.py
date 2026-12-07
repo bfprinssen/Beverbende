@@ -62,7 +62,7 @@ kaarten_cpu = [
     Knop(pakken(), None, posities["tegenstander"][2]["x"],
          posities["tegenstander"][2]["y"], "kaart"),
     Knop(pakken(), None, posities["tegenstander"][3]["x"],
-         posities["tegenstander"][3]["y"], "kaart")
+         posities["tegenstander"][3]["y"], "kaart",)
 ]
 
 

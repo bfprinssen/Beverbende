@@ -28,7 +28,8 @@ logo = None
 def hoofdmenu(screen):
     global logo
     if logo is None:
-        logo = pygame.image.load("images/beverbende_logo.png").convert_alpha()
+        logo = pygame.image.load(
+            "/home/ross/Informatica/basecamp/challengeWeek/Beverbende/images/beverbende_logo.png").convert_alpha()
     screen.blit(logo, logo.get_rect(center=(500, 160)))
 
     for knop in knoppen:

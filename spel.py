@@ -23,11 +23,11 @@ klaarKnop = Knop("klaar", None, 770, 675)
 
 
 def spelen(screen):
-    global ruilenState
+    global ruilenState, beurtSpeler
     for kaart in kaarten_speler:
-        kaart.tekenen(screen)
+        kaart.tekenen(screen, True)
     for kaart in kaarten_cpu:
-        kaart.tekenen(screen)
+        kaart.tekenen(screen, True)
     if startState:
         kaarten_speler[0].tekenen(screen)   # links
         kaarten_speler[3].tekenen(screen)   # rechts
@@ -39,9 +39,10 @@ def spelen(screen):
     labelTrekstapel.tekenen(screen)
     labelAflegstapel.tekenen(screen)
     if beurtSpeler:
-        beurtSpeler(screen)
+        beurtSpelerState(screen)
         print("beurt speler")
     else:
+        beurtSpeler = True
         print("beurt computer")
 
 
@@ -143,7 +144,7 @@ def spieken(pos):
         beurtSpeler = False
 
 
-def beurtSpeler(screen):
+def beurtSpelerState(screen):
     if ruilenState:
         ruilHint = Label(
             500, 600, "Klik op een kaart van de tegenstander om te ruilen of klik skip.")
